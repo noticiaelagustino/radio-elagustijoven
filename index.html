@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DJKoOL - En Vivo</title>
+    <style>
+        /* --- FUENTES Y VARIABLES --- */
+        @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;700&display=swap');
+
+        :root {
+            --bg: #050505;
+            --primary: #ff0055;
+            --secondary: #00f0ff;
+            --text: #ffffff;
+            --text-muted: #888888;
+            --card-bg: #121212;
+            --font: 'Space Grotesk', sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: var(--font);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            overflow: hidden; /* Evita scroll por los blobs */
+            position: relative;
+        }
+
+        /* --- BLOBS DE FONDO ANIMADOS (Efecto moderno) --- */
+        .blob {
+            position: absolute;
+            filter: blur(80px);
+            z-index: -1;
+            opacity: 0.6;
+            animation: moveBlob 10s infinite alternate;
+        }
+
+        .blob-1 {
+            width: 300px;
+            height: 300px;
+            background: var(--primary);
+            top: -50px;
+            left: -50px;
+            border-radius: 50%;
+        }
+
+        .blob-2 {
+            width: 250px;
+            height: 250px;
+            background: var(--secondary);
+            bottom: -50px;
+            right: -50px;
+            border-radius: 50%;
+            animation-delay: -5s;
+        }
+
+        @keyframes moveBlob {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(30px, 50px) scale(1.2); }
+        }
+
+        /* --- CONTENEDOR --- */
+        .app-container {
+            width: 100%;
+            max-width: 400px;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        /* --- HEADER --- */
+        .header {
+            text-align: center;
+            position: relative;
+        }
+
+        .live-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text);
+            padding: 6px 16px;
+            border-radius: 4px; /* Cuadrado moderno */
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .live-badge .dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--primary);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--primary);
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.3; }
+            100% { opacity: 1; }
+        }
+
+        h1 {
+            font-size: 3.5rem;
+            font-weight: 700;
+            line-height: 1;
+            letter-spacing: -2px;
+            text-transform: uppercase;
+            margin-bottom: 25px;
+            background: linear-gradient(180deg, #fff 0%, #888 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 20px rgba(255,255,255,0.1);
+        }
+
+        h1 span {
+            display: block;
+            font-size: 1.2rem;
+            letter-spacing: 5px;
+            color: var(--primary);
+            -webkit-text-fill-color: var(--primary);
+            margin-top: 10px;
+            font-weight: 400;
+            text-shadow: 0 0 15px rgba(255, 0, 85, 0.5);
+        }
+
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-neo {
+            background: transparent;
+            border: 1px solid var(--text-muted);
+            color: var(--text);
+            padding: 10px 20px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-neo:hover {
+            background: var(--text);
+            color: var(--bg);
+            border-color: var(--text);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 0 var(--primary); /* Sombra estilo brutalista */
+        }
+
+        /* --- TARJETA REPRODUCTOR --- */
+        .player-card {
+            background: rgba(20, 20, 20, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 30px;
+            padding: 25px;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5), inset 0 0 0 1px rgba(255,255,255,0.05);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Efecto de borde brillante */
+        .player-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: conic-gradient(from 0deg, transparent, var(--primary), transparent, var(--secondary), transparent);
+            animation: rotateBorder 6s linear infinite;
+            opacity: 0.1;
+            z-index: -1;
+        }
+
+        @keyframes rotateBorder {
+            100% { transform: rotate(360deg); }
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* --- VISUALIZADOR DE AUDIO (Barras animadas) --- */
+        .visualizer {
+            display: flex;
+            align-items: flex-end;
+            gap: 3px;
+            height: 15px;
+        }
+
+        .bar {
+            width: 3px;
+            background-color: var(--primary);
+            border-radius: 2px;
+            height: 5px;
+            transition: height 0.2s;
+        }
+
+        /* Animación de las barras cuando suena */
+        .playing .bar {
+            animation: bounce 0.5s infinite alternate ease-in-out;
+        }
+
+        .playing .bar:nth-child(1) { animation-delay: 0.1s; height: 10px; }
+        .playing .bar:nth-child(2) { animation-delay: 0.3s; height: 15px; }
+        .playing .bar:nth-child(3) { animation-delay: 0.0s; height: 8px; }
+        .playing .bar:nth-child(4) { animation-delay: 0.4s; height: 12px; }
+
+        @keyframes bounce {
+            0% { transform: scaleY(0.5); opacity: 0.5; }
+            100% { transform: scaleY(1.2); opacity: 1; }
+        }
+
+        /* --- DISCO / PORTADA --- */
+        .cover-wrapper {
+            width: 100%;
+            aspect-ratio: 1/1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+        /* Anillo de neón detrás del disco */
+        .cover-wrapper::after {
+            content: '';
+            position: absolute;
+            width: 85%;
+            height: 85%;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 0 30px var(--primary), inset 0 0 30px var(--primary);
+            opacity: 0.3;
+            transition: opacity 0.3s;
+        }
+
+        .playing .cover-wrapper::after {
+            opacity: 1;
+            box-shadow: 0 0 60px var(--primary), inset 0 0 60px var(--primary);
+        }
+
+        .vinyl {
+            width: 80%;
+            height: 80%;
+            border-radius: 50%;
+            background: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            border: 8px solid #1a1a1a;
+            box-shadow: 0 0 0 2px #333, 0 20px 40px rgba(0,0,0,0.8);
+            transition: transform 0.5s ease;
+        }
+
+        .playing .vinyl {
+            animation: spin 6s linear infinite;
+        }
+
+        @keyframes spin {
+            100% { transform: rotate(360deg); }
+        }
+
+        .vinyl img {
+            width: 90%;
+            height: 90%;
+            border-radius: 50%;
+            object-fit: cover;
+            opacity: 0.8;
+            filter: grayscale(20%) contrast(120%);
+        }
+
+        /* Agujero central */
+        .vinyl::after {
+            content: '';
+            position: absolute;
+            width: 15%;
+            height: 15%;
+            background: var(--bg);
+            border-radius: 50%;
+            border: 4px solid var(--primary);
+            box-shadow: inset 0 0 10px #000;
+        }
+
+        /* --- INFO DE LA CANCIÓN --- */
+        .song-info {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .song-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text);
+            letter-spacing: -0.5px;
+            line-height: 1.2;
+            margin-bottom: 8px;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+        }
+
+        .song-artist {
+            font-size: 0.9rem;
+            color: var(--primary);
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            background: rgba(255, 0, 85, 0.1);
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 4px;
+            border: 1px solid rgba(255, 0, 85, 0.3);
+        }
+
+        /* --- CONTROLES --- */
+        .controls {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .play-btn {
+            width: 70px;
+            height: 70px;
+            background: var(--text);
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+            transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            flex-shrink: 0;
+            position: relative;
+        }
+
+        .play-btn:hover {
+            transform: scale(1.05);
+            background: var(--primary);
+        }
+
+        .play-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Iconos */
+        .play-icon {
+            width: 0;
+            height: 0;
+            border-top: 12px solid transparent;
+            border-bottom: 12px solid transparent;
+            border-left: 18px solid var(--bg);
+            margin-left: 5px;
+            transition: 0.2s;
+        }
+
+        .pause-icon {
+            display: none;
+            width: 16px;
+            height: 20px;
+            border-left: 6px solid var(--bg);
+            border-right: 6px solid var(--bg);
+        }
+
+        /* Estado reproduciendo */
+        .playing .play-btn {
+            background: var(--primary);
+            box-shadow: 0 0 30px rgba(255, 0, 85, 0.6);
+        }
+
+        .playing .play-icon { 
+            display: none; 
+        }
+        .playing .pause-icon { 
+            display: block; 
+            border-color: #fff;
+        }
+
+        .progress-area {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            width: 30%;
+            height: 100%;
+            background: var(--primary);
+            border-radius: 2px;
+            position: relative;
+            transition: width 0.3s;
+            box-shadow: 0 0 10px var(--primary);
+        }
+
+        /* Animación de barra en vivo */
+        .playing .progress-fill {
+            animation: liveProgress 3s infinite linear;
+        }
+
+        @keyframes liveProgress {
+            0% { width: 5%; }
+            50% { width: 60%; }
+            100% { width: 90%; }
+        }
+
+        .time-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- Blobs de fondo -->
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+
+    <div class="app-container">
+        
+        <!-- HEADER -->
+        <header class="header">
+            <div class="live-badge">
+                <span class="dot"></span>
+                Transmisión en Vivo
+            </div>
+            
+            <!-- TÍTULO MODIFICADO -->
+            <h1>
+                EL AGUSTI JOVEN
+                <span>RADIO</span>
+            </h1>
+            
+            <div class="action-buttons">
+                <button class="btn-neo">Me Gusta</button>
+                <button class="btn-neo">Compartir</button>
+            </div>
+        </header>
+
+        <!-- REPRODUCTOR -->
+        <main class="player-card" id="playerCard">
+            <div class="card-header">
+                <span>DJKoOL</span>
+                <!-- Visualizador animado -->
+                <div class="visualizer">
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                </div>
+            </div>
+
+            <div class="cover-wrapper">
+                <div class="vinyl">
+                    <!-- CAMBIA ESTA URL POR TU IMAGEN REAL -->
+                    <img src="https://images.unsplash.com/photo-1571266028243-3716f02d2d2e?q=80&w=500&auto=format&fit=crop" alt="DJKoOL">
+                </div>
+            </div>
+
+            <div class="song-info">
+                <!-- TEXTO MODIFICADO -->
+                <div class="song-title">Programa en vivo</div>
+                <div class="song-artist">con DJKoOL</div>
+            </div>
+
+            <div class="controls">
+                <button class="play-btn" id="playBtn" onclick="togglePlay()">
+                    <div class="play-icon"></div>
+                    <div class="pause-icon"></div>
+                </button>
+                
+                <div class="progress-area">
+                    <div class="progress-bar">
+                        <div class="progress-fill"></div>
+                    </div>
+                    <div class="time-info">
+                        <span>En Vivo</span>
+                        <span>ON AIR</span>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+    </div>
+
+    <!-- AUDIO STREAM -->
+    <audio id="audioStream" preload="none">
+        <source src="https://uk26freenew.listen2myradio.com/live.mp3?typeportmount=s1_8693_stream_881795861" type="audio/mpeg">
+    </audio>
+
+    <!-- SCRIPT -->
+    <script>
+        const audio = document.getElementById('audioStream');
+        const playBtn = document.getElementById('playBtn');
+        const playerCard = document.getElementById('playerCard');
+
+        function togglePlay() {
+            if (audio.paused) {
+                audio.play().then(() => {
+                    playBtn.classList.add('playing');
+                    playerCard.classList.add('playing');
+                }).catch(error => {
+                    console.error("Error:", error);
+                    alert("No se pudo conectar. Revisa el enlace o tu conexión.");
+                });
+            } else {
+                audio.pause();
+                playBtn.classList.remove('playing');
+                playerCard.classList.remove('playing');
+            }
+        }
+
+        audio.addEventListener('error', () => {
+            alert("Error de transmisión. El stream puede estar fuera de línea.");
+            playBtn.classList.remove('playing');
+            playerCard.classList.remove('playing');
+        });
+    </script>
+</body>
+</html>
